@@ -647,6 +647,16 @@ export async function getAllSettings() {
   return result;
 }
 
+/** Returns raw settings including base64 data URIs (for admin editing). */
+export async function getAllSettingsRaw() {
+  const rows = await db.select().from(settings);
+  const result: Record<string, unknown> = {};
+  for (const r of rows) {
+    result[r.key] = r.value;
+  }
+  return result;
+}
+
 export async function getSupabaseIntegration() {
   const rows = await db
     .select()
