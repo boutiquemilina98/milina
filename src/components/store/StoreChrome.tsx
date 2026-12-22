@@ -2,6 +2,7 @@
 
 import { type ReactNode, useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import type { CategoryDTO } from "@/lib/types";
 import {
@@ -68,7 +69,15 @@ function HeaderSearchResults({ query, onSelect }: { query: string; onSelect: () 
             className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-neutral-50"
           >
             {r.image && (
-              <img src={r.image} alt={r.name} className="h-10 w-10 rounded-md object-cover" />
+              <Image
+                src={r.image}
+                alt={r.name}
+                width={40}
+                height={40}
+                sizes="40px"
+                unoptimized={r.image.startsWith("data:")}
+                className="h-10 w-10 rounded-md object-cover"
+              />
             )}
             <div className="flex-1 min-w-0">
               <div className="text-sm font-bold text-black truncate">{r.name}</div>

@@ -3,6 +3,7 @@
 import { normalizeImages } from "@/lib/media";
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import type { ProductDTO } from "@/lib/types";
 import { useCart } from "./CartProvider";
 import { IconHeart } from "./Icons";
@@ -92,12 +93,13 @@ export function ProductCard({ product, priority, index = 0 }: Props) {
                 onError={() => setFailedImages((failed) => [...failed, firstImage])}
               />
             ) : (
-              <img
+              <Image
                 src={firstImage}
                 alt={product.name}
-                loading={priority ? "eager" : "lazy"}
-                fetchPriority={priority ? "high" : "auto"}
-                decoding="async"
+                fill
+                sizes="(max-width: 768px) 50vw, 25vw"
+                priority={priority}
+                unoptimized={firstImage.startsWith("data:")}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 onError={() => setFailedImages((failed) => [...failed, firstImage])}
               />

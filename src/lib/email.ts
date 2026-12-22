@@ -2,8 +2,9 @@ import { Resend } from "resend";
 import { db } from "@/db";
 import { settings } from "@/db/schema";
 
-const STORE_LOGO_URL =
-  "https://jamsuwadufnsnespyhyp.supabase.co/storage/v1/object/public/media/logo.png";
+const STORE_LOGO_URL = process.env.NEXT_PUBLIC_SUPABASE_URL
+  ? `${process.env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/media/logo.png`
+  : `${(process.env.NEXT_PUBLIC_SITE_URL || "https://boutiquemilina.online").replace(/\/$/, "")}/logo-milina.png`;
 
 async function getEmailConfig() {
   let apiKey = process.env.RESEND_API_KEY;

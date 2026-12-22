@@ -1,6 +1,5 @@
 import { notFound } from "next/navigation";
 import { getCachedCategories, getCachedProducts } from "@/lib/cache";
-import { getCategories } from "@/lib/data";
 import { ProductGrid } from "@/components/store/ProductGrid";
 
 export const dynamicParams = true;
@@ -24,11 +23,8 @@ export default async function CategoryPage({ params }: Props) {
   let categories: Awaited<ReturnType<typeof getCachedCategories>> = [];
   try {
     categories = await getCachedCategories();
-    if (!categories || categories.length === 0) {
-      categories = await getCategories();
-    }
   } catch {
-    categories = await getCategories().catch(() => []);
+    categories = [];
   }
 
   const cat = categories.find(

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import type { ProductDTO } from "@/lib/types";
 import { useCart } from "./CartProvider";
 import { IconClose, IconMinus, IconPlus } from "./Icons";
@@ -71,11 +72,17 @@ export function QuickAddSheet({ product, open, onClose }: Props) {
         {/* Header: image + name + price + close */}
         <div className="flex items-start gap-4">
           <div className="h-20 w-20 flex-none overflow-hidden rounded-xl bg-neutral-100">
-            <img
-              src={product.images[0]?.url ?? ""}
-              alt={product.name}
-              className="h-full w-full object-cover"
-            />
+            {product.images[0]?.url && (
+              <Image
+                src={product.images[0].url}
+                alt={product.name}
+                width={80}
+                height={80}
+                sizes="80px"
+                unoptimized={product.images[0].url.startsWith("data:")}
+                className="h-full w-full object-cover"
+              />
+            )}
           </div>
           <div className="flex-1">
             <h3 className="text-base font-semibold text-black">

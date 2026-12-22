@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { IconSearch, IconClose } from "./Icons";
 
 interface Result {
@@ -85,9 +86,13 @@ export function SearchBar({ onResultClick }: { onResultClick?: () => void }) {
                 className="flex items-center gap-4 py-3 transition-smooth hover:bg-neutral-50"
               >
                 {r.image && (
-                  <img
+                  <Image
                     src={r.image}
                     alt={r.name}
+                    width={56}
+                    height={56}
+                    sizes="56px"
+                    unoptimized={r.image.startsWith("data:")}
                     className="h-14 w-14 rounded-md object-cover"
                   />
                 )}

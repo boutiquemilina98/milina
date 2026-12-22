@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import Image from "next/image";
 import {
   IconStar,
   IconEye,
@@ -232,10 +233,12 @@ export function Testimonials({
             >
               {/* Phone Screenshot Mockup Container */}
               <div className="relative aspect-[9/15] w-full overflow-hidden rounded-2xl bg-neutral-950 shadow-inner">
-                <img
+                <Image
                   src={rev.imageUrl}
                   alt={rev.clientName || "Capture d'avis"}
-                  loading="lazy"
+                  fill
+                  sizes="(max-width: 768px) 320px, 33vw"
+                  unoptimized={rev.imageUrl.startsWith("data:")}
                   className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
                 />
 
@@ -366,9 +369,13 @@ export function Testimonials({
             className="relative flex max-h-[92vh] max-w-lg flex-col items-center justify-center rounded-2xl overflow-hidden bg-neutral-950 p-2 shadow-2xl"
           >
             {/* Modal Image */}
-            <img
+            <Image
               src={selectedReview.imageUrl}
               alt={selectedReview.clientName || "Avis vérifié"}
+              width={600}
+              height={900}
+              sizes="(max-width: 640px) 95vw, 512px"
+              unoptimized={selectedReview.imageUrl.startsWith("data:")}
               className="max-h-[78vh] w-auto rounded-xl object-contain shadow-2xl"
             />
 

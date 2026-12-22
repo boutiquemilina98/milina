@@ -421,10 +421,39 @@ function toOrderDTO(o: typeof orders.$inferSelect): OrderDTO {
   };
 }
 
+const productSelectCols = {
+  id: products.id,
+  slug: products.slug,
+  name: products.name,
+  description: products.description,
+  categoryId: products.categoryId,
+  price: products.price,
+  comparePrice: products.comparePrice,
+  currency: products.currency,
+  images: products.images,
+  sizes: products.sizes,
+  variants: products.variants,
+  tags: products.tags,
+  isFeatured: products.isFeatured,
+  isActive: products.isActive,
+  sortOrder: products.sortOrder,
+  createdAt: products.createdAt,
+  updatedAt: products.updatedAt,
+};
+
 // ============ Public Read APIs ============
 export async function getCategories(): Promise<CategoryDTO[]> {
   const rows = await db
-    .select()
+    .select({
+      id: categories.id,
+      slug: categories.slug,
+      name: categories.name,
+      description: categories.description,
+      imageUrl: categories.imageUrl,
+      sortOrder: categories.sortOrder,
+      isActive: categories.isActive,
+      createdAt: categories.createdAt,
+    })
     .from(categories)
     .where(eq(categories.isActive, true))
     .orderBy(categories.sortOrder);
@@ -437,22 +466,25 @@ export async function getProducts(filter?: {
   featured?: boolean;
   limit?: number;
 }): Promise<ProductDTO[]> {
-  // Run two parallel queries to keep types simple
+  // Select only required columns and filter active products in SQL
   const [allRows, cats] = await Promise.all([
     db
-      .select()
+      .select(productSelectCols)
       .from(products)
+      .where(eq(products.isActive, true))
       .orderBy(
         sql`CASE WHEN ${products.sortOrder} > 0 THEN ${products.sortOrder} ELSE 999999 END ASC`,
         desc(products.createdAt)
       ),
-    db.select().from(categories),
+    db
+      .select({ id: categories.id, slug: categories.slug })
+      .from(categories),
   ]);
   const catMap = new Map(cats.map((c) => [c.id, c.slug]));
 
-  let result: ProductDTO[] = allRows
-    .filter((p) => p.isActive)
-    .map((p) => toProductDTO(p, catMap.get(p.categoryId ?? -1) ?? null));
+  let result: ProductDTO[] = allRows.map((p) =>
+    toProductDTO(p, catMap.get(p.categoryId ?? -1) ?? null)
+  );
 
   if (filter?.featured !== undefined) {
     result = result.filter((p) => p.isFeatured === filter.featured);
@@ -486,7 +518,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDTO | null>
   const isNumeric = !isNaN(numId) && String(numId) === decoded;
 
   const rows = await db
-    .select()
+    .select(productSelectCols)
     .from(products)
     .where(
       isNumeric
@@ -495,7 +527,9 @@ export async function getProductBySlug(slug: string): Promise<ProductDTO | null>
     )
     .limit(1);
 
-  const cats = await db.select().from(categories);
+  const cats = await db
+    .select({ id: categories.id, slug: categories.slug })
+    .from(categories);
   const catMap = new Map(cats.map((c) => [c.id, c.slug]));
 
   if (rows.length > 0) {
@@ -503,7 +537,9 @@ export async function getProductBySlug(slug: string): Promise<ProductDTO | null>
   }
 
   // Fallback: check legacy single-letter aliases, ID prefixes, or slugified names
-  const allRows = await db.select().from(products);
+  const allRows = await db
+    .select({ id: products.id, slug: products.slug, name: products.name })
+    .from(products);
   const legacyAliases: Record<string, number> = {
     j: 58,
     c: 54,
@@ -552,7 +588,14 @@ export async function getProductBySlug(slug: string): Promise<ProductDTO | null>
   });
 
   if (matched) {
-    return toProductDTO(matched, catMap.get(matched.categoryId ?? -1) ?? null);
+    const full = await db
+      .select(productSelectCols)
+      .from(products)
+      .where(eq(products.id, matched.id))
+      .limit(1);
+    if (full.length > 0) {
+      return toProductDTO(full[0], catMap.get(full[0].categoryId ?? -1) ?? null);
+    }
   }
 
   return null;
@@ -635,7 +678,9 @@ export async function adminListMessages() {
 }
 
 export async function getAllSettings() {
-  const rows = await db.select().from(settings);
+  const rows = await db
+    .select({ key: settings.key, value: settings.value })
+    .from(settings);
   const result: Record<string, unknown> = {};
   for (const r of rows) {
     if (typeof r.value === "string" && r.value.startsWith("data:image/")) {
@@ -666,10 +711,15 @@ export async function getSupabaseIntegration() {
   return rows[0] ?? null;
 }
 
+const publicMediaUrl = (file: string, localFallback: string) =>
+  process.env.NEXT_PUBLIC_SUPABASE_URL
+    ? `${process.env.NEXT_PUBLIC_SUPABASE_URL.replace(/\/$/, "")}/storage/v1/object/public/media/${file}`
+    : localFallback;
+
 export const DEFAULT_CUSTOMER_REVIEWS: CustomerReviewDTO[] = [
   {
     id: "rev_1",
-    imageUrl: "https://jamsuwadufnsnespyhyp.supabase.co/storage/v1/object/public/media/review-1.jpg",
+    imageUrl: publicMediaUrl("review-1.jpg", "/reviews/review-1.jpg"),
     clientName: "Sarah M.",
     city: "Alger",
     platform: "whatsapp",
@@ -681,7 +731,7 @@ export const DEFAULT_CUSTOMER_REVIEWS: CustomerReviewDTO[] = [
   },
   {
     id: "rev_2",
-    imageUrl: "https://jamsuwadufnsnespyhyp.supabase.co/storage/v1/object/public/media/review-2.jpg",
+    imageUrl: publicMediaUrl("review-2.jpg", "/reviews/review-2.jpg"),
     clientName: "Yasmine K.",
     city: "Oran",
     platform: "instagram",
@@ -693,7 +743,7 @@ export const DEFAULT_CUSTOMER_REVIEWS: CustomerReviewDTO[] = [
   },
   {
     id: "rev_3",
-    imageUrl: "https://jamsuwadufnsnespyhyp.supabase.co/storage/v1/object/public/media/review-3.jpg",
+    imageUrl: publicMediaUrl("review-3.jpg", "/reviews/review-3.jpg"),
     clientName: "Amina T.",
     city: "Constantine",
     platform: "whatsapp",

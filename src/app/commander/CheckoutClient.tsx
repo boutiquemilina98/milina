@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/components/store/CartProvider";
 import { WILAYAS } from "@/lib/format";
@@ -509,11 +510,17 @@ export default function CheckoutClient({
                 key={`${it.productId}-${it.size ?? ""}-${it.color ?? ""}`}
                 className="flex gap-3 text-sm"
               >
-                <img
-                  src={it.image}
-                  alt={it.name}
-                  className="h-16 w-14 rounded object-cover"
-                />
+                {it.image && (
+                  <Image
+                    src={it.image}
+                    alt={it.name}
+                    width={56}
+                    height={64}
+                    sizes="56px"
+                    unoptimized={it.image.startsWith("data:")}
+                    className="h-16 w-14 rounded object-cover"
+                  />
+                )}
                 <div className="flex-1">
                   <div className="font-medium">{it.name}</div>
                   <div className="text-xs text-neutral-500">

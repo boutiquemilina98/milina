@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getCachedProductBySlug, getCachedProducts, getCachedCategories } from "@/lib/cache";
-import { getProductBySlug } from "@/lib/data";
 import { ProductDetail } from "@/components/store/ProductDetail";
 import { ProductCard } from "@/components/store/ProductCard";
 import { normalizeImages } from "@/lib/media";
@@ -29,10 +28,7 @@ function safeDecode(value: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug: raw } = await params;
   const slug = safeDecode(raw);
-  let product = await getCachedProductBySlug(slug).catch(() => null);
-  if (!product) {
-    product = await getProductBySlug(slug).catch(() => null);
-  }
+  const product = await getCachedProductBySlug(slug).catch(() => null);
   if (!product) return {};
 
   const description =
@@ -72,10 +68,7 @@ export default async function ProductPage({ params }: Props) {
   const { slug: raw } = await params;
   const slug = safeDecode(raw);
 
-  let product = await getCachedProductBySlug(slug).catch(() => null);
-  if (!product) {
-    product = await getProductBySlug(slug).catch(() => null);
-  }
+  const product = await getCachedProductBySlug(slug).catch(() => null);
   if (!product) notFound();
 
   const [relatedRaw, categories] = await Promise.all([

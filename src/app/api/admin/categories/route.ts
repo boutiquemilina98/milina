@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { categories } from "@/db/schema";
 import { adminListCategories } from "@/lib/data";
 import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +35,8 @@ export async function POST(req: NextRequest) {
       .returning();
 
     try {
+      revalidateTag("categories", { expire: 0 });
+      revalidateTag("products", { expire: 0 });
       revalidatePath("/");
     } catch {}
 
@@ -56,6 +58,8 @@ export async function PUT(req: NextRequest) {
       .returning();
 
     try {
+      revalidateTag("categories", { expire: 0 });
+      revalidateTag("products", { expire: 0 });
       revalidatePath("/");
     } catch {}
 
@@ -73,6 +77,8 @@ export async function DELETE(req: NextRequest) {
     await db.delete(categories).where(eq(categories.id, id));
 
     try {
+      revalidateTag("categories", { expire: 0 });
+      revalidateTag("products", { expire: 0 });
       revalidatePath("/");
     } catch {}
 

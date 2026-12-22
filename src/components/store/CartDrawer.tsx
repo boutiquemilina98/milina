@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useCart } from "./CartProvider";
 import { IconBag, IconClose, IconArrowRight, IconTrash, IconMinus, IconPlus } from "./Icons";
 
@@ -73,11 +74,17 @@ export function CartDrawer() {
                   key={`${it.productId}-${it.size ?? ""}-${it.color ?? ""}`}
                   className="flex gap-4 rounded-xl border border-neutral-100 p-3"
                 >
-                  <img
-                    src={it.image}
-                    alt={it.name}
-                    className="h-24 w-20 flex-none rounded-md object-cover"
-                  />
+                  {it.image && (
+                    <Image
+                      src={it.image}
+                      alt={it.name}
+                      width={80}
+                      height={96}
+                      sizes="80px"
+                      unoptimized={it.image.startsWith("data:")}
+                      className="h-24 w-20 flex-none rounded-md object-cover"
+                    />
+                  )}
                   <div className="flex flex-1 flex-col">
                     <div className="flex items-start justify-between">
                       <div>

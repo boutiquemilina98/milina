@@ -171,14 +171,20 @@ export default function EditProductPage() {
 
       // Create Supabase client for uploading
       const { createClient } = await import("@/utils/supabase/client");
+      const { optimizeImageToWebP, LONG_CACHE_UPLOAD_OPTIONS } = await import("@/lib/image-optimize");
       const supabase = createClient();
 
       for (const img of form.images as any[]) {
         if (img.file) {
-          // Upload to Supabase Storage bucket 'media'
-          const fileExt = img.file.name.split(".").pop();
-          const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${fileExt}`;
-          const { data, error } = await supabase.storage.from("media").upload(fileName, img.file);
+          // Compress/convert to WebP (max 1200px) and upload with 1-year Cache-Control
+          const optimized = await optimizeImageToWebP(img.file);
+          const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${optimized.ext}`;
+          const { data, error } = await supabase.storage
+            .from("media")
+            .upload(fileName, optimized.file, {
+              contentType: optimized.contentType,
+              ...LONG_CACHE_UPLOAD_OPTIONS,
+            });
           if (error) {
             throw new Error(`Échec de l'upload: ${error.message}`);
           }

@@ -1,7 +1,5 @@
 import { NextRequest } from "next/server";
-import { getProducts } from "@/lib/data";
-
-export const dynamic = "force-dynamic";
+import { getCachedProducts } from "@/lib/cache";
 
 export async function GET(req: NextRequest) {
   try {
@@ -9,17 +7,30 @@ export async function GET(req: NextRequest) {
     const category = searchParams.get("category") ?? undefined;
     const search = searchParams.get("search") ?? undefined;
     const featured = searchParams.get("featured");
-    const limit = searchParams.get("limit")
-      ? parseInt(searchParams.get("limit")!)
-      : undefined;
+    const rawLimit = searchParams.get("limit");
+    const rawPage = searchParams.get("page");
+    const parsedLimit = rawLimit ? parseInt(rawLimit, 10) : 24;
+    const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? Math.min(parsedLimit, 50) : 24;
+    const parsedPage = rawPage ? parseInt(rawPage, 10) : 1;
+    const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
 
-    const products = await getProducts({
+    const all = await getCachedProducts({
       category,
       search,
       featured: featured === "true" ? true : featured === "false" ? false : undefined,
-      limit,
+      limit: page === 1 ? limit : page * limit,
     });
-    return Response.json({ products });
+    const start = (page - 1) * limit;
+    const products = all.slice(start, start + limit);
+
+    return Response.json(
+      { products, page, limit, hasMore: all.length > start + limit },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600",
+        },
+      }
+    );
   } catch (err) {
     return Response.json({ products: [], error: String(err) }, { status: 500 });
   }

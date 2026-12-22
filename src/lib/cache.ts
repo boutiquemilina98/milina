@@ -5,7 +5,7 @@ import { getCategories, getProducts, getAllSettings, getCustomerReviews, getProd
 export const getCachedCategories = unstable_cache(
   async () => getCategories(),
   ["categories"],
-  { revalidate: 3600 }
+  { revalidate: 3600, tags: ["categories"] }
 );
 
 export const getCachedProducts = unstable_cache(
@@ -33,5 +33,5 @@ export const getCachedSettings = unstable_cache(
 export const getCachedReviews = unstable_cache(
   async () => getCustomerReviews(),
   ["reviews"],
-  { revalidate: 3600 }
+  { revalidate: 3600, tags: ["reviews"] }
 );

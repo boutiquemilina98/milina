@@ -158,8 +158,9 @@ export function ProductDetail({ product, categoryName }: Props) {
                   alt={product.name}
                   width={800}
                   height={800}
+                  sizes="(max-width: 768px) 100vw, 50vw"
                   priority
-                  unoptimized
+                  unoptimized={currentUrl.startsWith("data:")}
                   className="w-full h-auto max-h-[80vh] object-contain max-w-full"
                 />
               );
@@ -220,7 +221,8 @@ export function ProductDetail({ product, categoryName }: Props) {
                           alt={`${product.name} ${img.color || ""}`.trim()}
                           width={100}
                           height={100}
-                          unoptimized
+                          sizes="64px"
+                          unoptimized={img.url.startsWith("data:")}
                           className="h-full w-full object-contain"
                         />
                       )}

@@ -101,6 +101,7 @@ export default function AdminAvisPage() {
 
     try {
       const { createClient } = await import("@/utils/supabase/client");
+      const { optimizeImageToWebP, LONG_CACHE_UPLOAD_OPTIONS } = await import("@/lib/image-optimize");
       const supabase = createClient();
 
       for (let i = 0; i < files.length; i++) {
@@ -110,12 +111,15 @@ export default function AdminAvisPage() {
         let publicUrl = "";
 
         try {
-          const fileExt = file.name.split(".").pop() || "jpg";
-          const fileName = `review-${Date.now()}-${Math.random().toString(36).substring(5)}.${fileExt}`;
+          const optimized = await optimizeImageToWebP(file);
+          const fileName = `review-${Date.now()}-${Math.random().toString(36).substring(5)}.${optimized.ext}`;
 
           const { data, error } = await supabase.storage
             .from("media")
-            .upload(fileName, file, { contentType: file.type || "image/jpeg" });
+            .upload(fileName, optimized.file, {
+              contentType: optimized.contentType,
+              ...LONG_CACHE_UPLOAD_OPTIONS,
+            });
 
           if (error) {
             throw error;

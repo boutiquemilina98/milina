@@ -5,6 +5,10 @@ node_modules/
 .env
 .env.local
 .env.production
+migration.env
+
+# Database dumps
+*.sql
 
 # Next.js build
 .next/

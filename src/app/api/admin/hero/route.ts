@@ -3,7 +3,7 @@ import { db } from "@/db";
 import { settings } from "@/db/schema";
 import { getAllSettings } from "@/lib/data";
 import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 
 export const dynamic = "force-dynamic";
 
@@ -88,6 +88,7 @@ export async function POST(req: NextRequest) {
     }
 
     try {
+      revalidateTag("settings", { expire: 0 });
       revalidatePath("/");
     } catch {}
 
