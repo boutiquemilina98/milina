@@ -197,10 +197,15 @@ export function StoreChrome({ children, categories, settings }: Props) {
               className="flex items-center justify-center absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 md:static md:top-auto md:left-auto md:translate-x-0 md:translate-y-0 max-w-[calc(100%-160px)] md:max-w-none text-center"
             >
               {(settings.logo_image as string) ? (
-                <img 
-                  src={settings.logo_image as string} 
-                  alt="Logo" 
-                  className={settings.logo_size ? "w-auto object-contain max-h-10 md:max-h-none" : "h-10 md:h-12 lg:h-14 w-auto object-contain transition-all"} 
+                <Image
+                  src={settings.logo_image as string}
+                  alt="Logo"
+                  width={200}
+                  height={200}
+                  sizes="160px"
+                  priority
+                  unoptimized={(settings.logo_image as string).startsWith("data:")}
+                  className={settings.logo_size ? "w-auto object-contain max-h-10 md:max-h-none" : "h-10 md:h-12 lg:h-14 w-auto object-contain transition-all"}
                   style={settings.logo_size ? { height: `${Math.round(Number(settings.logo_size) * 1.25)}px` } : undefined}
                 />
               ) : (
@@ -421,10 +426,14 @@ export function StoreChrome({ children, categories, settings }: Props) {
           {/* Footer Logo */}
           <div className="mb-6 flex justify-center">
             {(settings.footer_logo_image as string) ? (
-              <img 
-                src={settings.footer_logo_image as string} 
-                alt="Footer Logo" 
-                className={settings.footer_logo_size ? "w-auto object-contain" : "h-16 w-auto object-contain"} 
+              <Image
+                src={settings.footer_logo_image as string}
+                alt="Footer Logo"
+                width={200}
+                height={200}
+                sizes="160px"
+                unoptimized={(settings.footer_logo_image as string).startsWith("data:")}
+                className={settings.footer_logo_size ? "w-auto object-contain" : "h-16 w-auto object-contain"}
                 style={settings.footer_logo_size ? { height: `${settings.footer_logo_size}px` } : undefined}
               />
             ) : (

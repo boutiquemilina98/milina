@@ -111,7 +111,9 @@ export function Hero({
                   src={url}
                   alt={title}
                   fill
+                  sizes="100vw"
                   priority={idx === 0}
+                  unoptimized={url.startsWith("data:")}
                   className="object-cover"
                 />
               )}
