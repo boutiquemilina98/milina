@@ -3,26 +3,18 @@ import { Hero } from "@/components/store/Hero";
 import { ProductGrid } from "@/components/store/ProductGrid";
 import { BrandStats, Testimonials, FAQ, Newsletter } from "@/components/store/HomeSections";
 
+export const revalidate = 3600;
+
 export default async function HomePage() {
-  let products: Awaited<ReturnType<typeof getCachedProducts>> = [];
-  let settings: Awaited<ReturnType<typeof getCachedSettings>> = {};
-  let categories: Awaited<ReturnType<typeof getCachedCategories>> = [];
-  let customerReviewsData: Awaited<ReturnType<typeof getCachedReviews>> = {
-    reviews: [],
-    title: "Ce que disent nos clientes",
-    subtitle: "Découvrez les captures et retours réels de nos clientes satisfaites",
-    visible: true,
-  };
-  try {
-    [products, settings, customerReviewsData, categories] = await Promise.all([
-      getCachedProducts({ limit: 50 }),
-      getCachedSettings(),
-      getCachedReviews(),
-      getCachedCategories(),
-    ]);
-  } catch {
-    // DB unavailable in this render — empty state will show
-  }
+  // Do NOT silently swallow DB errors and return empty arrays: throwing during
+  // ISR revalidation lets Next.js keep serving the last good cached homepage
+  // instead of caching an empty store for an hour.
+  const [products, settings, customerReviewsData, categories] = await Promise.all([
+    getCachedProducts({ limit: 50 }),
+    getCachedSettings(),
+    getCachedReviews(),
+    getCachedCategories(),
+  ]);
 
   const heroVisible = settings.hero_visible !== false && settings.hero_visible !== "false";
   let rawMedia: unknown = settings.hero_image;
